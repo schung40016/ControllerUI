@@ -9,7 +9,7 @@ Debugger::Debugger()
 	resourceManager = GameObjectManager::GetInstance();
 }
 
-Debugger::Debugger(float inp_size, std::string inp_debuggerName, std::string inp_objectFocusName, DirectX::SimpleMath::Vector2 inp_position)
+Debugger::Debugger(float inp_size, std::string inp_debuggerName, std::string inp_objectFocusName, DirectX::SimpleMath::Vector2 inp_position, EnumData::ScreenAnchorPoint inp_anchor, DirectX::SimpleMath::Vector2 inp_margin)
 {
 	resourceManager = GameObjectManager::GetInstance();
 	sDebuggerName = inp_debuggerName;
@@ -17,6 +17,7 @@ Debugger::Debugger(float inp_size, std::string inp_debuggerName, std::string inp
 	sObjectFocusName = inp_objectFocusName;
 
 	std::string sDebuggerUIName = sDebuggerName + "_DebuggerUI";
+	std::string sScreenAnchorName = sDebuggerName + "_ScreenAnchor";
 
 	GameObject parentObj = GameObject(sDebuggerName, inp_position, fSizeMultiplier);
 	GameObject& tempDebuggerObj = resourceManager->Get<GameObject>(sDebuggerName);
@@ -43,7 +44,27 @@ Debugger::Debugger(float inp_size, std::string inp_debuggerName, std::string inp
 
 	DebuggerUI debuggerUI = DebuggerUI(sDebuggerName, sObjectFocusName);
 	resourceManager->Add<DebuggerUI>(sDebuggerUIName, debuggerUI);
+
+	saScreenAnchor = ScreenAnchor(tempDebuggerObj, inp_anchor, inp_margin);
+	saScreenAnchor.SetTextContent({
+		&resourceManager->Get<Text>(sDebuggerName + "_velocity"),
+		&resourceManager->Get<Text>(sDebuggerName + "_acceleration"),
+		&resourceManager->Get<Text>(sDebuggerName + "_position"),
+		&resourceManager->Get<Text>(sDebuggerName + "_displacement"),
+		&resourceManager->Get<Text>(sDebuggerName + "_velocity_num"),
+		&resourceManager->Get<Text>(sDebuggerName + "_acceleration_num"),
+		&resourceManager->Get<Text>(sDebuggerName + "_position_num"),
+		&resourceManager->Get<Text>(sDebuggerName + "_displacement_num"),
+		&resourceManager->Get<Text>(sDebuggerName + "_frame_desc_1"),
+		&resourceManager->Get<Text>(sDebuggerName + "_frame_desc_2"),
+		&resourceManager->Get<Text>(sDebuggerName + "_frame_desc_3"),
+		&resourceManager->Get<Text>(sDebuggerName + "_frame_desc_4"),
+		&resourceManager->Get<Text>(sDebuggerName + "_frame_desc_5")
+	});
+	resourceManager->Add<ScreenAnchor>(sScreenAnchorName, saScreenAnchor);
+
 	tempDebuggerObj.SetComponents({
-		&resourceManager->Get<DebuggerUI>(sDebuggerUIName)
+		&resourceManager->Get<DebuggerUI>(sDebuggerUIName),
+		&resourceManager->Get<ScreenAnchor>(sScreenAnchorName)
 	});
 }

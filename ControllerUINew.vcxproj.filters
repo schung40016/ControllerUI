@@ -87,6 +87,9 @@
     <ClInclude Include="Source\Managers\InputManager.h">
       <Filter>Source\Managers</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Managers\ScreenInfo.h">
+      <Filter>Source\Managers</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Managers\GameObjectManager.h">
       <Filter>Source\Managers</Filter>
     </ClInclude>
@@ -117,6 +120,10 @@
     <ClInclude Include="Source\CustomObjects\Player.h" />
     <ClInclude Include="Source\Components\ControllerUI.h" />
     <ClInclude Include="Source\Components\DebuggerUI.h" />
+    <ClInclude Include="Source\Components\ScreenAnchor.h" />
+    <ClInclude Include="Source\Components\ScreenAnchorLayout.h" />
+    <ClInclude Include="Source\Constants\DefaultValues.h" />
+    <ClInclude Include="Source\CustomObjects\Box.h" />
     <ClInclude Include="Source\CustomObjects\Debugger.h" />
     <ClInclude Include="Source\Components\Camera.h" />
     <ClInclude Include="Source\Components\AnimationController.h" />
@@ -163,6 +170,9 @@
     <ClCompile Include="Source\Managers\InputManager.cpp">
       <Filter>Source\Managers</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Managers\ScreenInfo.cpp">
+      <Filter>Source\Managers</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Components\RigidBody.cpp">
       <Filter>Source\Components</Filter>
     </ClCompile>
@@ -189,9 +199,9 @@
     </ClCompile>
     <ClCompile Include="Source\CustomObjects\Player.cpp" />
     <ClCompile Include="Source\CustomObjects\Box.cpp" />
-    <ClCompile Include="Source\CustomObjects\Box.h" />
     <ClCompile Include="Source\Components\ControllerUI.cpp" />
     <ClCompile Include="Source\Components\DebuggerUI.cpp" />
+    <ClCompile Include="Source\Components\ScreenAnchor.cpp" />
     <ClCompile Include="Source\CustomObjects\Debugger.cpp" />
     <ClCompile Include="Source\Components\Camera.cpp" />
     <ClCompile Include="Source\CustomObjects\Sprite.cpp" />
@@ -199,7 +209,6 @@
     <ClCompile Include="Source\Components\AnimationController.cpp" />
     <ClCompile Include="Source\UI_Objects\WireFrame.cpp" />
     <ClCompile Include="Source\Game\MapEditor.cpp" />
-    <ClCompile Include="Source\Constants\DefaultValues.h" />
     <ClCompile Include="Source\Managers\InputController.cpp" />
   </ItemGroup>
   <ItemGroup>

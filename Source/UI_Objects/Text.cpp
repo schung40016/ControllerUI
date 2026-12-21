@@ -56,6 +56,21 @@ DirectX::SimpleMath::Vector2 Text::GetDimensions() const
 	return dimensions;
 }
 
+DirectX::SimpleMath::Vector4 Text::GetDrawBounds(const std::unique_ptr<DirectX::SpriteFont>& m_font)
+{
+	const auto value = GetWStringText();
+	const auto measured = m_font->MeasureDrawBounds(value.c_str(), DirectX::XMFLOAT2(0.f, 0.f));
+	const DirectX::SimpleMath::Vector2 origin = DirectX::SimpleMath::Vector2(m_font->MeasureString(value.c_str())) / 2.f;
+	const auto position = GetRenderPosition();
+	const float scale = GetScale();
+	return {
+		position.x + (measured.left - origin.x) * scale,
+		position.y + (measured.top - origin.y) * scale,
+		position.x + (measured.right - origin.x) * scale,
+		position.y + (measured.bottom - origin.y) * scale
+	};
+}
+
 void Text::SetDimensions(DirectX::SimpleMath::Vector2 dimensionsInput)
 {
 	dimensions = { dimensionsInput.x * GetScale(), dimensionsInput.y * GetScale() };

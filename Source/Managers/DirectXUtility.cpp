@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "DirectXUtility.h"
 #include "GameObjectManager.h"
+#include "Source/Components/ScreenAnchor.h"
+#include "Source/Managers/ScreenInfo.h"
 
 DirectXUtility::DirectXUtility()
 {   
@@ -59,6 +61,12 @@ void DirectXUtility::RenderAllGameObjects(const std::unique_ptr<DX::DeviceResour
     auto viewport = m_deviceResources->GetOutputSize();
     width = static_cast<float>(viewport.right - viewport.left);
     height = static_cast<float>(viewport.bottom - viewport.top);
+    ScreenInfo::GetInstance()->SetSize(width, height);
+
+    for (auto& [_, anchor] : resourceManager->GetBank<ScreenAnchor>())
+    {
+        anchor.RefreshTextBounds(m_font);
+    }
 
     focusedCamera = GetFocusedCamera();
     focusedCamera->SetScreenSizeHalved(width, height);
@@ -208,7 +216,11 @@ void DirectXUtility::BeginBatch(RenderBatchType batchType, ID3D12GraphicsCommand
         break;
 
     case RenderBatchType::Line:
-        m_lineEffect->SetView(focusedCamera->GetProjection());
+        // The camera offset is applied CPU-side in Line::DrawStickOrientation, which
+        // also honours isStatic. Feeding camView2D in here as well would translate
+        // every line by camOffset a second time, so keep this view at identity to
+        // match the shape effect.
+        m_lineEffect->SetView(DirectX::SimpleMath::Matrix::Identity);
         m_lineEffect->Apply(commandList);
         m_batch->Begin(commandList);
         break;
