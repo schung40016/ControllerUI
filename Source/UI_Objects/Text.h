@@ -27,6 +27,8 @@ public:
 
 	DirectX::SimpleMath::Vector2 GetDimensions() const override;
 
+	DirectX::SimpleMath::Vector4 GetDrawBounds(const std::unique_ptr<DirectX::SpriteFont>& m_font);
+
 	void SetOrigin(const std::unique_ptr<DirectX::SpriteFont>& m_font);
 
 	void SetText(std::string inp_string);

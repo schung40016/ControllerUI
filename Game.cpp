@@ -35,6 +35,12 @@ void Game::Initialize(HWND window, int width, int height)
 
     auto size = m_deviceResources->GetOutputSize();
 
+    // Seed the live screen size before any GameObjects are constructed/awoken
+    // so ScreenAnchor has a correct value for its very first Awake() call.
+    ScreenInfo::GetInstance()->SetSize(
+        static_cast<float>(size.right - size.left),
+        static_cast<float>(size.bottom - size.top));
+
     directXUtility = DirectXUtility();
 
     m_deviceResources->CreateDeviceResources();
@@ -79,6 +85,15 @@ void Game::Update(DX::StepTimer const& timer)
     PIXBeginEvent(PIX_COLOR_DEFAULT, L"Update");
 
     float elapsedTime = float(timer.GetElapsedSeconds());
+
+    // Refresh the live window size before any game logic runs this frame, so
+    // components such as ScreenAnchor reposition against the size that will
+    // actually be rendered (this mirrors how Render() queries it, just early
+    // enough for Update() to use it too).
+    auto outputSize = m_deviceResources->GetOutputSize();
+    ScreenInfo::GetInstance()->SetSize(
+        static_cast<float>(outputSize.right - outputSize.left),
+        static_cast<float>(outputSize.bottom - outputSize.top));
 
     // TODO: Add your game logic here.
     inputManager->UpdateButtons();
