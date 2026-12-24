@@ -1,5 +1,21 @@
 **Cloning Steps**
 
+**Map editor workspace**
+
+Press **F1** to toggle the editor workspace. The game is aspect-fit into the upper
+Scene / Game panel; leaving edit mode restores the full-window view. The three
+adjacent lower panels resize with the window: **Directories**, **World Map /
+Hierarchy**, and **Properties** (currently blank).
+
+Directories starts at the project folder (located from the launch working
+directory). Click `[+]` folders to browse, and `[..]` to go back; files are listed
+but do not open. Re-enter edit mode to refresh the folder listing. Hover a list
+and use the mouse wheel to scroll. Hierarchy reads the live GameObject bank,
+including objects placed while editing. Left-click inside the Scene to place one
+box; clicks in the other panels never place boxes. Simulation continues while
+editing. Panels are read-only except folder navigation; selection, property
+editing, docking, and saving are not implemented.
+
 Resources:
 - Visual Studio 2022 Community version (ensure the 'Desktop development with C++' and 'Game development with C++' workloads have been preinstalled, if not you can modify your Visual Studio build via 'Visual Studio Installer' to add those packages)
 - Git

@@ -131,11 +131,17 @@
     <ClInclude Include="ExternalLibraries\json.hpp" />
     <ClInclude Include="Source\UI_Objects\WireFrame.h" />
     <ClInclude Include="Source\Game\MapEditor.h" />
+    <ClInclude Include="Source\Game\EditorLayout.h">
+      <Filter>Source\Game</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Managers\InputController.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="pch.cpp" />
     <ClCompile Include="Game.cpp" />
+    <ClCompile Include="Source\Game\EditorLayout.cpp">
+      <Filter>Source\Game</Filter>
+    </ClCompile>
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="DeviceResources.cpp">
       <Filter>Common</Filter>

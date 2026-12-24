@@ -128,7 +128,7 @@ void Game::Render()
         resourceManager->GetBank<Triangle>(), 
         resourceManager->GetBank<Line>(), 
         resourceManager->GetBank<Quad>(), 
-        resourceManager->GetBank<Camera>());
+        resourceManager->GetBank<Camera>(), gameWorld.GetEditorLayout());
 }
 
 // Helper method to clear the back buffers.

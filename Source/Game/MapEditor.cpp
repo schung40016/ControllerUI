@@ -15,6 +15,7 @@
 #include "Source/CustomObjects/Sprite.cpp"
 #include "ExternalLibraries/json.hpp"
 #include "Source/Constants/DefaultValues.h"
+#include "Source/Managers/ScreenInfo.h"
 
 MapEditor::MapEditor()
 {
@@ -33,20 +34,36 @@ void MapEditor::Update()
 	if (InputController::GetButtonDown("Edit"))
 	{
 		isEditMode = !isEditMode;
+        layout.SetActive(isEditMode);
 	}
+
+    const auto screen = ScreenInfo::GetInstance()->GetSize();
+    layout.Resize(screen.x, screen.y);
+    const auto mouse = inputManager->GetMouse();
+    const bool clicked = mouse.leftButton && !wasLeftMouseDown;
+    layout.Update({ static_cast<float>(mouse.x), static_cast<float>(mouse.y) },
+        clicked, mouse.scrollWheelValue - previousWheel);
+    previousWheel = mouse.scrollWheelValue;
 
 	if (isEditMode)
 	{
 		const bool isLeftMouseDown = inputManager->GetMouse().leftButton;
 
 		// Only place a box on the frame the button transitions from up to down.
-		if (isLeftMouseDown && !wasLeftMouseDown)
+		if (isLeftMouseDown && !wasLeftMouseDown &&
+            layout.GetScene().Contains({ static_cast<float>(mouse.x), static_cast<float>(mouse.y) }))
 		{
+            const auto gamePoint = EditorGeometry::ToGame(
+                { static_cast<float>(mouse.x), static_cast<float>(mouse.y) }, layout.GetScene(), screen.x, screen.y);
             DirectX::SimpleMath::Vector2 camOffset = GetCameraOffset();
+            // Use this frame's focus position, not the previous render's camera offset.
+            for (auto& entry : resourceManager->GetBank<Camera>())
+                if (entry.second.GetFocus())
+                    camOffset = screen * .5f - entry.second.GetParent()->GetRenderPosition();
 
 			DirectX::SimpleMath::Vector2 mousePos = {
-				(float)inputManager->GetMouse().x - camOffset.x,
-				DefaultValues::Y_OFFSET - ((float)inputManager->GetMouse().y - camOffset.y)
+				gamePoint.x - camOffset.x,
+				DefaultValues::Y_OFFSET - (gamePoint.y - camOffset.y)
 			};
 
 			PlaceBox(mousePos);

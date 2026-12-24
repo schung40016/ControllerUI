@@ -219,6 +219,7 @@
     <ClInclude Include="Source\CustomObjects\Controller.h" />
     <ClInclude Include="Source\Game\GameObject.h" />
     <ClInclude Include="Source\Game\MapEditor.h" />
+    <ClInclude Include="Source\Game\EditorLayout.h" />
     <ClInclude Include="Source\Game\World.h" />
     <ClInclude Include="Source\Managers\DirectXUtility.h" />
     <ClInclude Include="Source\Managers\GameObjectManager.h" />
@@ -258,6 +259,7 @@
     <ClCompile Include="Source\CustomObjects\Sprite.cpp" />
     <ClCompile Include="Source\Game\GameObject.cpp" />
     <ClCompile Include="Source\Game\MapEditor.cpp" />
+    <ClCompile Include="Source\Game\EditorLayout.cpp" />
     <ClCompile Include="Source\Game\World.cpp" />
     <ClCompile Include="Source\Managers\DirectXUtility.cpp" />
     <ClCompile Include="Source\Managers\GameObjectManager.cpp" />

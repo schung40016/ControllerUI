@@ -54,7 +54,7 @@ void DirectXUtility::CleanScreen(const std::unique_ptr<DX::DeviceResources>& m_d
 }
 
 void DirectXUtility::RenderAllGameObjects(const std::unique_ptr<DX::DeviceResources>& m_deviceResources, ID3D12GraphicsCommandList* commandList, std::unordered_map<std::string, Text>& txtObjects,
-    std::unordered_map<std::string, Image>& imgObjects, std::unordered_map<std::string, Triangle>& triObjects, std::unordered_map<std::string, Line>& lnObjects, std::unordered_map<std::string, Quad>& quadObjects, std::unordered_map<std::string, Camera>& camObjects)
+    std::unordered_map<std::string, Image>& imgObjects, std::unordered_map<std::string, Triangle>& triObjects, std::unordered_map<std::string, Line>& lnObjects, std::unordered_map<std::string, Quad>& quadObjects, std::unordered_map<std::string, Camera>& camObjects, const EditorLayout& editor)
 {
     PIXBeginEvent(commandList, PIX_COLOR_DEFAULT, L"Render");
 
@@ -83,13 +83,39 @@ void DirectXUtility::RenderAllGameObjects(const std::unique_ptr<DX::DeviceResour
 
     focusedCamera->PrepareProjection(player, {width, height});
 
+    const auto fullViewport = m_deviceResources->GetScreenViewport();
+    auto scissor = m_deviceResources->GetScissorRect();
+    spriteTransform = Matrix::Identity;
+    if (editor.IsActive())
+    {
+        const auto& scene = editor.GetScene();
+        spriteTransform = Matrix::CreateScale(scene.width / width, scene.height / height, 1.f)
+            * Matrix::CreateTranslation(scene.x, scene.y, 0.f);
+        const float background[] = { .10f, .11f, .13f, 1.f };
+        commandList->ClearRenderTargetView(m_deviceResources->GetRenderTargetView(), background, 0, nullptr);
+        scissor = { static_cast<LONG>(std::ceil(scene.x)), static_cast<LONG>(std::ceil(scene.y)),
+            static_cast<LONG>(std::floor(scene.x + scene.width)), static_cast<LONG>(std::floor(scene.y + scene.height)) };
+        commandList->ClearRenderTargetView(m_deviceResources->GetRenderTargetView(), DirectX::Colors::AliceBlue, 1, &scissor);
+        const D3D12_VIEWPORT sceneViewport = { scene.x, scene.y, scene.width, scene.height, 0.f, 1.f };
+        commandList->RSSetViewports(1, &sceneViewport);
+    }
+    commandList->RSSetScissorRects(1, &scissor);
 
     // Render Camera Objects
     RenderCameraComponents(commandList, camObjects);
+    commandList->RSSetViewports(1, &fullViewport);
+    const Matrix projection = spriteTransform * Matrix::CreateScale(2.f / width, -2.f / height, 1.f)
+        * Matrix::CreateTranslation(-1.f, 1.f, 0.f);
+    m_effect->SetProjection(projection);
+    m_lineEffect->SetProjection(projection);
 
     // Collect every visible renderable, sort it by depth, then draw.
     BuildRenderQueue(txtObjects, imgObjects, triObjects, lnObjects, quadObjects);
     FlushRenderQueue(commandList);
+    if (editor.IsActive())
+        DrawEditor(editor, m_deviceResources);
+    const auto fullScissor = m_deviceResources->GetScissorRect();
+    commandList->RSSetScissorRects(1, &fullScissor);
 
     PIXEndEvent(commandList);
 
@@ -99,6 +125,53 @@ void DirectXUtility::RenderAllGameObjects(const std::unique_ptr<DX::DeviceResour
     m_graphicsMemory->Commit(m_deviceResources->GetCommandQueue());
 
     PIXEndEvent();
+}
+
+void DirectXUtility::DrawEditor(const EditorLayout& editor,
+    const std::unique_ptr<DX::DeviceResources>& deviceResources)
+{
+    auto commandList = deviceResources->GetCommandList();
+    const auto viewport = deviceResources->GetScreenViewport();
+    m_spriteBatch->SetViewport(viewport);
+    const auto fullScissor = deviceResources->GetScissorRect();
+    commandList->RSSetScissorRects(1, &fullScissor);
+    const float fontScale = 16.f / m_font->GetLineSpacing();
+    m_spriteBatch->Begin(commandList);
+    m_font->DrawString(m_spriteBatch.get(), L"Scene / Game    |    F1: Play / Edit",
+        Vector2(8.f, 5.f), DirectX::Colors::White, 0.f, Vector2::Zero, fontScale);
+    m_spriteBatch->End();
+
+    for (const auto& panel : editor.GetPanels())
+    {
+        const auto& bounds = panel->bounds;
+        RECT panelRect = { static_cast<LONG>(std::ceil(bounds.x)), static_cast<LONG>(std::ceil(bounds.y)),
+            static_cast<LONG>(std::floor(bounds.x + bounds.width)), static_cast<LONG>(std::floor(bounds.y + bounds.height)) };
+        const float panelColor[] = { .16f, .17f, .19f, 1.f };
+        const float titleColor[] = { .22f, .24f, .27f, 1.f };
+        commandList->ClearRenderTargetView(deviceResources->GetRenderTargetView(), panelColor, 1, &panelRect);
+        RECT titleRect = panelRect;
+        titleRect.bottom = std::min(panelRect.bottom, titleRect.top + static_cast<LONG>(EditorPanel::TitleHeight));
+        commandList->ClearRenderTargetView(deviceResources->GetRenderTargetView(), titleColor, 1, &titleRect);
+        commandList->RSSetScissorRects(1, &titleRect);
+        m_spriteBatch->Begin(commandList);
+        m_font->DrawString(m_spriteBatch.get(), panel->title.c_str(),
+            Vector2(bounds.x + 8.f, bounds.y + 5.f), DirectX::Colors::White, 0.f, Vector2::Zero, fontScale);
+        m_spriteBatch->End();
+
+        panelRect.top = titleRect.bottom;
+        if (panelRect.bottom <= panelRect.top) continue;
+        commandList->RSSetScissorRects(1, &panelRect);
+        m_spriteBatch->Begin(commandList);
+        const size_t end = std::min(panel->rows.size(), panel->firstRow + panel->VisibleRows());
+        for (size_t row = panel->firstRow; row < end; ++row)
+        {
+            m_font->DrawString(m_spriteBatch.get(), panel->rows[row].c_str(),
+                Vector2(bounds.x + 8.f, bounds.y + EditorPanel::TitleHeight + 2.f
+                    + static_cast<float>(row - panel->firstRow) * EditorPanel::RowHeight),
+                DirectX::Colors::White, 0.f, Vector2::Zero, fontScale);
+        }
+        m_spriteBatch->End();
+    }
 }
 
 void DirectXUtility::QueueRenderable(UIObject& object, RenderKind kind)
@@ -207,7 +280,7 @@ void DirectXUtility::BeginBatch(RenderBatchType batchType, ID3D12GraphicsCommand
     switch (batchType)
     {
     case RenderBatchType::Sprite:
-        m_spriteBatch->Begin(commandList);
+        m_spriteBatch->Begin(commandList, DirectX::SpriteSortMode_Deferred, spriteTransform);
         break;
 
     case RenderBatchType::Shape:
@@ -287,6 +360,7 @@ void DirectXUtility::PrepareDeviceDependentResources(const std::unique_ptr<DX::D
         L"myfile.spritefont",
         m_resourceDescriptors->GetCpuHandle(EnumData::Descriptors::MyFont),
         m_resourceDescriptors->GetGpuHandle(EnumData::Descriptors::MyFont));
+    m_font->SetDefaultCharacter(L'?');
 
     for (auto& current : imgObjects)
     {
